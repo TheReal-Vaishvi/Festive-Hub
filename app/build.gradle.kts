@@ -52,4 +52,10 @@ dependencies {
     implementation("com.cloudinary:cloudinary-android:3.1.3")//connect cloudinary
 
     implementation("com.github.bumptech.glide:glide:4.16.0")//Glide
+
+    // for QR Code Generation
+    implementation("com.google.zxing:core:3.5.3")
+    // for QR Code Scanning
+    implementation("com.google.mlkit:barcode-scanning:17.3.0")
+    implementation("com.google.android.gms:play-services-code-scanner:16.1.0") //scanner dependency
 }

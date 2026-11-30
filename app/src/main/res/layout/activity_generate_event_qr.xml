@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="24dp"
+    android:background="#F7F3FB"
+    tools:context=".GenerateEventQRActivity">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Event QR Code"
+        android:textColor="#6D3BA5"
+        android:textSize="25sp"
+        android:textStyle="bold"/>
+
+    <TextView
+        android:id="@+id/txtEventTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="15dp"
+        android:gravity="center"
+        android:text="Event Title"
+        android:textColor="#333333"
+        android:textSize="20sp"
+        android:textStyle="bold"/>
+
+    <TextView
+        android:id="@+id/txtEventDate"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:gravity="center"
+        android:text="Date"
+        android:textColor="#777777"
+        android:textSize="15sp"/>
+
+    <ImageView
+        android:id="@+id/imgEventQR"
+        android:layout_width="280dp"
+        android:layout_height="280dp"
+        android:layout_marginTop="25dp"
+        android:background="@color/white"
+        android:padding="10dp"
+        android:scaleType="fitCenter"
+        android:contentDescription="Event QR Code"/>
+
+    <TextView
+        android:id="@+id/txtQRStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:gravity="center"
+        android:text="Generating QR code..."
+        android:textColor="#6D3BA5"
+        android:textSize="15sp"/>
+
+</LinearLayout>

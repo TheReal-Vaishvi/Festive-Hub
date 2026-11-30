@@ -27,7 +27,7 @@ public class HomeActivity extends AppCompatActivity {
     FirebaseFirestore db;
     ArrayList<Event> eventList;
     ArrayList<Event> filteredEventList;
-    AppCompatButton btnmyassignedevents;
+    AppCompatButton btnmyassignedevents,btnScanVolunteerQR;
     HomeEventsAdapter homeEventsAdapter;
     ViewPager2 viewPagerBanners;
     LinearLayout categoryContainer;
@@ -42,6 +42,8 @@ public class HomeActivity extends AppCompatActivity {
         // Initialize Volunteer Assigned Events Button
         btnmyassignedevents = findViewById(R.id.btnmyassignedevents);
         btnmyassignedevents.setVisibility(View.GONE);
+        btnScanVolunteerQR = findViewById(R.id.btnScanVolunteerQR);
+        btnScanVolunteerQR.setVisibility(View.GONE);
 
         // Check whether the logged-in user is a volunteer
         if (FirebaseAuth.getInstance().getCurrentUser() != null
@@ -57,8 +59,10 @@ public class HomeActivity extends AppCompatActivity {
                     .limit(1)
                     .get()
                     .addOnSuccessListener(querySnapshot -> {
+
                         if (!querySnapshot.isEmpty()) {
                             btnmyassignedevents.setVisibility(View.VISIBLE);
+                            btnScanVolunteerQR.setVisibility(View.VISIBLE);
                         }
                     });
         }
@@ -91,6 +95,11 @@ public class HomeActivity extends AppCompatActivity {
         viewPagerBanners = findViewById(R.id.viewPager);
 
         bannerdots = findViewById(R.id.lnrdots);
+        btnScanVolunteerQR.setOnClickListener(v -> {
+            Intent intent = new Intent(HomeActivity.this, VolunteerScanEventQRActivity.class);
+            startActivity(intent);
+        });
+
         // Load Events
         loadEvents();
     }

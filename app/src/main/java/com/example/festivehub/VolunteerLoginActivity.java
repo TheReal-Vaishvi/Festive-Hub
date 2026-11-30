@@ -9,6 +9,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.AppCompatButton;
 
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 public class VolunteerLoginActivity extends AppCompatActivity {
@@ -46,32 +47,63 @@ public class VolunteerLoginActivity extends AppCompatActivity {
         btnLogin.setEnabled(false);
         auth.signInWithEmailAndPassword(email, password)
                 .addOnCompleteListener(task -> {
+
                     if (task.isSuccessful()) {
+
                         String loginEmail = auth.getCurrentUser().getEmail();
-                        db.collection("Volunteers").whereEqualTo("email", loginEmail).limit(1).get()
+                        String volunteerUid = auth.getCurrentUser().getUid();
+
+                        db.collection("Volunteers")
+                                .whereEqualTo("email", loginEmail)
+                                .limit(1)
+                                .get()
                                 .addOnSuccessListener(querySnapshot -> {
 
                                     if (!querySnapshot.isEmpty()) {
-                                        Toast.makeText(VolunteerLoginActivity.this, "Welcome Volunteer!", Toast.LENGTH_SHORT).show();
-                                        Intent intent = new Intent(VolunteerLoginActivity.this, HomeActivity.class);
-                                        startActivity(intent);
-                                        finish();
-                                    } else {
+                                        DocumentSnapshot volunteerDoc = querySnapshot.getDocuments().get(0);
+                                        String existingUid = volunteerDoc.getString("authUid");
+                                        if (existingUid != null && !existingUid.equals(volunteerUid)) {
+
+                                            auth.signOut();
+                                            btnLogin.setEnabled(true);
+
+                                            Toast.makeText(this, "This volunteer account is linked to another login.", Toast.LENGTH_LONG).show();
+                                            return;
+                                        }
+                                        volunteerDoc.getReference()
+                                                .update("authUid", volunteerUid)
+                                                .addOnSuccessListener(unused -> {
+
+                                                    Toast.makeText(this, "Welcome Volunteer!", Toast.LENGTH_SHORT).show();
+
+                                                    Intent intent = new Intent(VolunteerLoginActivity.this, HomeActivity.class);
+                                                    startActivity(intent);
+                                                    finish();
+                                                })
+                                                .addOnFailureListener(e -> {
+                                                    auth.signOut();
+                                                    btnLogin.setEnabled(true);
+                                                    Toast.makeText(this, "Unable to link volunteer account: " + e.getMessage(),
+                                                            Toast.LENGTH_LONG).show();
+                                                });
+                                    }
+                                    else {
                                         auth.signOut();
-                                        Toast.makeText(VolunteerLoginActivity.this, "You are not registered as a volunteer.",
-                                                Toast.LENGTH_LONG).show();
                                         btnLogin.setEnabled(true);
+                                        Toast.makeText(this, "You are not registered as a volunteer.", Toast.LENGTH_LONG).show();
                                     }
                                 })
                                 .addOnFailureListener(e -> {
                                     auth.signOut();
                                     btnLogin.setEnabled(true);
-                                    Toast.makeText(VolunteerLoginActivity.this, "Unable to verify volunteer: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                                    Toast.makeText(this, "Unable to verify volunteer: " + e.getMessage(), Toast.LENGTH_LONG).show();
                                 });
 
-                    } else {
+                    }
+                    else
+                    {
                         btnLogin.setEnabled(true);
-                        Toast.makeText(VolunteerLoginActivity.this, "Invalid email or password.", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, "Invalid email or password.", Toast.LENGTH_SHORT).show();
                     }
                 });
     }

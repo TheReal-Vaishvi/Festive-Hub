@@ -75,6 +75,31 @@
 
             </LinearLayout>
 
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btngenerateqr"
+                android:layout_width="match_parent"
+                android:layout_height="45dp"
+                android:layout_marginTop="10dp"
+                android:text="Generate Event QR"
+                android:textColor="#FFFFFF"
+                android:textStyle="bold"
+                android:background="@drawable/custom_button"
+                android:backgroundTint="#6D3BA5">
+            </androidx.appcompat.widget.AppCompatButton>
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnviewattendance"
+                android:layout_width="match_parent"
+                android:layout_height="45dp"
+                android:layout_marginTop="10dp"
+                android:text="View Attendance"
+                android:textColor="#FFFFFF"
+                android:textStyle="bold"
+                android:background="@drawable/custom_button"
+                android:backgroundTint="#4A7C59">
+            </androidx.appcompat.widget.AppCompatButton>
+
+
         </LinearLayout>
 
 </androidx.cardview.widget.CardView>
