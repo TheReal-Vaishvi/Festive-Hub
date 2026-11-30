@@ -75,7 +75,9 @@ public class VolunteerAssignedEventsActivity extends AppCompatActivity {
                         txtnoassignedevents.setVisibility(View.VISIBLE);
                         recyclerviewassignedevents.setVisibility(View.GONE);
 
-                    } else {
+                    }
+                    else
+                    {
                         txtnoassignedevents.setVisibility(View.GONE);
                         recyclerviewassignedevents.setVisibility(View.VISIBLE);
                     }

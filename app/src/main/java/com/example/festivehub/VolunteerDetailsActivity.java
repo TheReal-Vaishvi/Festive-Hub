@@ -36,7 +36,8 @@ public class VolunteerDetailsActivity extends AppCompatActivity {
         if (createdAtMillis != -1L) {
             SimpleDateFormat sdf = new SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault());
             txtCreatedAt.setText(sdf.format(new Date(createdAtMillis)));
-        } else {
+        }
+        else {
             txtCreatedAt.setText("Not available");
         }
     }

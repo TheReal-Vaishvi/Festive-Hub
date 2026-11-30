@@ -122,12 +122,12 @@ public class EventDetailActivity extends AppCompatActivity {
                         return;
                     }
                     if (!querySnapshot.isEmpty()) {
-                        // Volunteer: Show schedule, hide registration
+                        // Volunteer: Show schedule btn , hide registration btn
                         btnregisterevent.setVisibility(View.GONE);
                         btnviewschedule.setVisibility(View.VISIBLE);
                     }
                     else {
-                        // Student: Show registration, hide schedule
+                        // Student: Show registration btn , hide schedule btn
                         btnregisterevent.setVisibility(View.VISIBLE);
                         btnviewschedule.setVisibility(View.GONE);
                         // Check existing registration
@@ -140,19 +140,19 @@ public class EventDetailActivity extends AppCompatActivity {
                     Toast.makeText(this, "Unable to check user role: " + e.getMessage(), Toast.LENGTH_LONG).show();
                 });
     }
-    // Set button after successful registration or existing registration
+    // Set button after successful registration or for existing registration
     private void setRegisteredState() {
         btnregisterevent.setText("REGISTERED");
         btnregisterevent.setEnabled(false);
         btnregisterevent.setAlpha(0.7f);
     }
-    // Set button when user has not registered
+    // Set button when user has not registered for any event
     private void setRegisterState() {
         btnregisterevent.setText("REGISTER NOW");
         btnregisterevent.setEnabled(true);
         btnregisterevent.setAlpha(1f);
     }
-    // Check whether current user is already registered
+    // Check whether current user is already registered or not
     private void checkRegistrationStatus() {
         if (auth.getCurrentUser() == null) {
             setRegisterState();
