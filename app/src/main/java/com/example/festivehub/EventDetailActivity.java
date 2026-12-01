@@ -17,11 +17,11 @@ import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 public class EventDetailActivity extends AppCompatActivity {
     ImageView imgeventdetail;
-    TextView txtbackevent, txteventtitle, txteventcategory, txteventdate, txteventtime, txteventlocation;
-    TextView txtdescription;
+    TextView txtbackevent, txteventtitle, txteventcategory, txteventdate, txteventtime, txteventlocation, txtdescription;
     Button btnregisterevent, btnviewschedule;
     FirebaseAuth auth;
     FirebaseFirestore db;
@@ -214,6 +214,10 @@ public class EventDetailActivity extends AppCompatActivity {
                     }
                     Map<String, Object> registration = new HashMap<>();
 
+                    // Generate unique QR token
+                    String qrToken = UUID.randomUUID().toString();
+                    registration.put("qrToken", qrToken);
+
                     registration.put("userId", userId);
                     registration.put("eventId", eventId);
                     registration.put("eventTitle", title);
@@ -221,6 +225,7 @@ public class EventDetailActivity extends AppCompatActivity {
                     registration.put("status", "Registered");
                     registration.put("ticketCount", 1);
                     registration.put("registeredAt", FieldValue.serverTimestamp());
+
 
                     // Save registration in Firestore
                     db.collection("EventRegistrations")

@@ -90,6 +90,22 @@
                 android:textSize="13sp"
                 android:backgroundTint="#C23B3B">
             </androidx.appcompat.widget.AppCompatButton>
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnviewqr"
+                android:layout_width="0dp"
+                android:layout_height="45dp"
+                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                android:minWidth="0dp"
+                android:text="My QR"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp"
+                android:background="@drawable/custom_button"
+                android:backgroundTint="@null">
+            </androidx.appcompat.widget.AppCompatButton>
+
         </LinearLayout>
     </LinearLayout>
 

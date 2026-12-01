@@ -141,9 +141,17 @@
             android:name=".AdminEventAttendanceActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
-
         <activity
             android:name=".VolunteerScanEventQRActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ShowPersonalQR"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".VolunteerScanStudentQRActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
