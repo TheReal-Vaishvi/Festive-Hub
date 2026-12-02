@@ -22,7 +22,7 @@ import com.google.firebase.firestore.QueryDocumentSnapshot;
 import java.util.ArrayList;
 
 public class HomeActivity extends AppCompatActivity {
-    TextView txtProfile;
+    TextView txtProfile, txtwelcome;
     RecyclerView recyclerviewhomeevents;
     FirebaseFirestore db;
     ArrayList<Event> eventList;
@@ -37,8 +37,12 @@ public class HomeActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_home);
+
         // Initialize Firestore
         db = FirebaseFirestore.getInstance();
+        txtwelcome = findViewById(R.id.txtwelcome);
+        loadUserName();
+
         // Initialize Volunteer Assigned Events Button
         btnmyassignedevents = findViewById(R.id.btnmyassignedevents);
         btnmyassignedevents.setVisibility(View.GONE);
@@ -103,6 +107,39 @@ public class HomeActivity extends AppCompatActivity {
         // Load Events
         loadEvents();
     }
+    // it will load change username immediately
+    @Override
+    protected void onResume() {
+        super.onResume();
+
+        loadUserName();
+    }
+
+    private void loadUserName() {
+        if (FirebaseAuth.getInstance().getCurrentUser() == null)
+        {
+            return;
+        }
+        String userId = FirebaseAuth.getInstance().getCurrentUser().getUid();
+        db.collection("Users").document(userId).get().addOnSuccessListener(document->{
+           if (document.exists()){
+               String name = document.getString("name");
+
+               if (name != null && !name.trim().isEmpty()){
+                   txtwelcome.setText("Welcome," + name + "!");
+               }
+               else {
+                   txtwelcome.setText("Welcome!");
+               }
+           }
+           else {
+               txtwelcome.setText("Welcome!");
+           }
+        }).addOnFailureListener(e -> {
+            txtwelcome.setText("Welcome!");
+        });
+    }
+
     // Fetch Events from Firestore
     private void loadEvents() {
         db.collection("Events")

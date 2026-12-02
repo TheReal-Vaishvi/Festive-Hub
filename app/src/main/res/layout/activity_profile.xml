@@ -56,6 +56,19 @@
             </TextView>
 
             <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnupdateprofile"
+                android:layout_width="match_parent"
+                android:layout_height="55dp"
+                android:layout_marginBottom="15dp"
+                android:text="Update Profile"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="#FFFFFF"
+                android:background="@drawable/custom_button"
+                android:backgroundTint="@null">
+            </androidx.appcompat.widget.AppCompatButton>
+
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnpchangepassword"
                 android:layout_width="match_parent"
                 android:layout_height="55dp"

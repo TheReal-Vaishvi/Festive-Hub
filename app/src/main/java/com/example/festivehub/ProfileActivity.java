@@ -11,7 +11,7 @@ import androidx.appcompat.app.AlertDialog;
 import com.google.firebase.auth.FirebaseAuth;
 
 public class ProfileActivity extends AppCompatActivity {
-    Button btnpchangepassword, btnmyregisteredevents, btnlogout;
+    Button btnupdateprofile,btnpchangepassword, btnmyregisteredevents, btnlogout;
     TextView txtbackprofile;
     FirebaseAuth auth;
 
@@ -22,6 +22,7 @@ public class ProfileActivity extends AppCompatActivity {
 
         auth = FirebaseAuth.getInstance();
 
+        btnupdateprofile = findViewById(R.id.btnupdateprofile);
         btnpchangepassword = findViewById(R.id.btnpchangepassword);
         btnmyregisteredevents = findViewById(R.id.btnmyregisteredevents);
         btnlogout = findViewById(R.id.btnlogout);
@@ -29,6 +30,11 @@ public class ProfileActivity extends AppCompatActivity {
 
         txtbackprofile.setOnClickListener(v -> {
             finish();
+        });
+
+        btnupdateprofile.setOnClickListener(view -> {
+            Intent intent = new Intent(ProfileActivity.this,UpdateProfileActivity.class);
+            startActivity(intent);
         });
 
         btnpchangepassword.setOnClickListener(v -> {
