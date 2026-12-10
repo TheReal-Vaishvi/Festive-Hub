@@ -112,6 +112,7 @@ public class RegistrationActivity extends AppCompatActivity {
                         user.put("name", name);
                         user.put("email", email);
                         user.put("mobile", number);
+                        user.put("role","Student"); //user to return to the common login screen and log in normally
                         user.put("createdAt", FieldValue.serverTimestamp());
 
                         db.collection("Users")
@@ -123,6 +124,7 @@ public class RegistrationActivity extends AppCompatActivity {
                                             "Registration successful!",
                                             Toast.LENGTH_SHORT).show();
 
+                                    auth.signOut();
                                     finish();
                                 })
                                 .addOnFailureListener(e -> {

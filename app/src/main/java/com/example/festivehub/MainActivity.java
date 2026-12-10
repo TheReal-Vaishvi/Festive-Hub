@@ -13,13 +13,16 @@ import android.text.InputType;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
 
 public class MainActivity extends AppCompatActivity {
 
     EditText edtemail, edtpassword;
     Button btnlogin;
-    TextView txtsignup, txtforgotpassword, txtadminlogin, txtvolunteerlogin;
+    TextView txtsignup, txtforgotpassword;
     FirebaseAuth auth;
+    FirebaseFirestore db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -27,6 +30,7 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
 
         auth = FirebaseAuth.getInstance();
+        db = FirebaseFirestore.getInstance();
 
         edtemail = findViewById(R.id.edtemail);
         edtpassword = findViewById(R.id.edtpassword);
@@ -34,110 +38,177 @@ public class MainActivity extends AppCompatActivity {
         txtsignup = findViewById(R.id.txtsignup);
         txtforgotpassword = findViewById(R.id.txtforgotPassword);
 
-        txtforgotpassword.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                forgotPassword();
-            }
-        });
-
-        //admin login
-        txtadminlogin = findViewById(R.id.txtadminlogin);
-        txtadminlogin.setOnClickListener(view -> {
-            Intent intent = new Intent(MainActivity.this, AdminLoginActivity.class);
-            startActivity(intent);
-        });
-
-        //volunteer login
-        txtvolunteerlogin = findViewById(R.id.txtvolunteerlogin);
-        txtvolunteerlogin.setOnClickListener(v -> {
-            Intent intent = new Intent(MainActivity.this, VolunteerLoginActivity.class);
-            startActivity(intent);
-        });
-
         // Login
-        btnlogin.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
+        btnlogin.setOnClickListener(view -> loginUser());
 
-                String email = edtemail.getText().toString().trim();
-                String password = edtpassword.getText().toString().trim();
+        // Sign Up
+        txtsignup.setOnClickListener(view -> {
+            Intent intent = new Intent(MainActivity.this, RegistrationActivity.class);
+            startActivity(intent);
+        });
 
-                if (email.isEmpty()) {
-                    edtemail.setError("Please enter your email");
-                }
-                else if (password.isEmpty()) {
-                    edtpassword.setError("Please enter your password");
+        //forgot pw
+        txtforgotpassword.setOnClickListener(view -> forgotPassword());
+    }
+
+    //check email and password role based
+    private void loginUser() {
+        String email = edtemail.getText().toString().trim();
+        String password = edtpassword.getText().toString().trim();
+
+        if (email.isEmpty()){
+            edtemail.setError("Please Enter your email");
+            return;
+        }
+        if (password.isEmpty()){
+            edtpassword.setError("Please Enter your password");
+            return;
+        }
+        btnlogin.setEnabled(false);
+
+        auth.signInWithEmailAndPassword(email, password)
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) {
+                        String uid = auth.getCurrentUser().getUid();
+                        checkAdmin(uid);
+                    }
+                    else {
+                        btnlogin.setEnabled(true);
+                        Toast.makeText(MainActivity.this, "Invalid email or password", Toast.LENGTH_SHORT).show();
+                        }
+                });
+    }
+    //first role : Admin
+    private void checkAdmin(String uid) {
+     db.collection("Admins").document(uid).get()
+             .addOnSuccessListener(documentSnapshot -> {
+                 if (documentSnapshot.exists() && "admin".equals(documentSnapshot.getString("role"))){
+                     Toast.makeText(this, "Admin Login Successfully!", Toast.LENGTH_SHORT).show();
+                 Intent intent = new Intent(MainActivity.this,AdminDashboardActivity.class);
+                 startActivity(intent);
+                 finish();
+             }
+             else{
+                 checkVolunteer(auth.getCurrentUser().getEmail(),uid);
+        }
+    }).addOnFailureListener(e -> {
+        auth.signOut();
+        btnlogin.setEnabled(true);
+
+        Toast.makeText(this, "Unable to check admin account: " + e.getMessage(), Toast.LENGTH_LONG).show();
+    });
+}
+
+//second role : Volunteer
+    private void checkVolunteer(String email, String uid) {
+    db.collection("Volunteers")
+            .whereEqualTo("email",email)
+            .limit(1)
+            .get()
+            .addOnSuccessListener(querySnapshot -> {
+                if (!querySnapshot.isEmpty())
+                {
+                    DocumentSnapshot volunteerDoc = querySnapshot.getDocuments().get(0);
+                    String exisingUid = volunteerDoc.getString("authUid");
+
+                    if (exisingUid != null && !exisingUid.equals(uid)){
+                        auth.signOut();
+                        btnlogin.setEnabled(true);
+
+                        Toast.makeText(this, "This Account is linked to another login", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    volunteerDoc.getReference().update("authUid",uid)
+                            .addOnSuccessListener(unused -> {
+                                Toast.makeText(this, "Welcome Volunteer!!", Toast.LENGTH_SHORT).show();
+                                Intent intent = new Intent(MainActivity.this,HomeActivity.class);
+                                startActivity(intent);
+                                finish();
+                            })
+                            .addOnFailureListener(e -> {
+                                auth.signOut();
+                                btnlogin.setEnabled(true);
+
+                                Toast.makeText(this, "unable to find volunteer account" + e.getMessage() ,Toast.LENGTH_SHORT).show();
+                            });
                 }
                 else {
-                    btnlogin.setEnabled(false);
+                    checkStudent(uid);
+                }
+            }).addOnFailureListener(e -> {
 
-                    auth.signInWithEmailAndPassword(email, password).addOnCompleteListener(MainActivity.this, task ->
-                    {
-                                if (task.isSuccessful()) {
-                                    Toast.makeText(MainActivity.this, "Login Successfully!!", Toast.LENGTH_SHORT).show();
+            auth.signOut();
+            btnlogin.setEnabled(true);
 
-                                    Intent intent = new Intent(MainActivity.this, HomeActivity.class);
-                                    startActivity(intent);
-                                    finish();
+            Toast.makeText(this, "Unable to verify volunteer: " + e.getMessage(), Toast.LENGTH_LONG).show();
+        });
+    }
+
+    //role 3 : Student
+    private void checkStudent(String uid) {
+        db.collection("Users").document(uid).get()
+                .addOnSuccessListener(documentSnapshot -> {
+                    if (documentSnapshot.exists()){
+                        Toast.makeText(this, "Student Login Successful", Toast.LENGTH_SHORT).show();
+                        Intent intent = new Intent(MainActivity.this,HomeActivity.class);
+                        startActivity(intent);
+                        finish();
+                    }
+                    else {
+                        auth.signOut();
+                        btnlogin.setEnabled(true);
+
+                        Toast.makeText(this, "You are not registered", Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .addOnFailureListener(e -> {
+                    auth.signOut();
+                    btnlogin.setEnabled(true);
+
+                    Toast.makeText(this, "Unable to find student account" + e.getMessage() , Toast.LENGTH_SHORT).show();
+                });
+        }
+
+        //Forgot Pw
+        private void forgotPassword() {
+
+            EditText resetEmail = new EditText(this);
+            resetEmail.setHint("Enter your registered email");
+
+            resetEmail.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+
+            resetEmail.setSingleLine(true);
+            resetEmail.setText(edtemail.getText().toString().trim());
+
+            AlertDialog.Builder builder = new AlertDialog.Builder(this);
+
+            builder.setTitle("Forgot Password?");
+            builder.setMessage("Enter your email to receive a password reset link.");
+            builder.setView(resetEmail);
+
+            builder.setPositiveButton("Send", (dialog, which) -> {
+                String email = resetEmail.getText().toString().trim();
+                if (email.isEmpty()) {
+                    Toast.makeText(this, "Please enter your email", Toast.LENGTH_SHORT).show();
+                }
+                else {
+                    auth.sendPasswordResetEmail(email)
+                            .addOnCompleteListener(task -> {
+                                if (task.isSuccessful())
+                                {
+                                    Toast.makeText(this, "Password reset email sent!", Toast.LENGTH_LONG).show();
                                 }
-                                else {
-                                    btnlogin.setEnabled(true);
-                                    Toast.makeText(MainActivity.this, "Login failed: " + task.getException().getMessage(), Toast.LENGTH_LONG).show();
+                                else
+                                {
+                                    Toast.makeText(this, "Failed: " + task.getException().getMessage(), Toast.LENGTH_LONG).show();
                                 }
                             });
                 }
-            }
-        });
+            });
 
-        // Sign Up
-        txtsignup.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
+            builder.setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss());
+            builder.show();
+        }
 
-                Intent intent = new Intent(MainActivity.this, RegistrationActivity.class);
-
-                startActivity(intent);
-            }
-        });
-
-    }
-    private void forgotPassword() {
-
-        EditText resetEmail = new EditText(this);
-        resetEmail.setHint("Enter your registered email");
-        resetEmail.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
-
-        resetEmail.setSingleLine(true);
-        resetEmail.setText(edtemail.getText().toString().trim());
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
-
-        builder.setTitle("Forgot Password?");
-        builder.setMessage("Enter your email to receive a password reset link.");
-        builder.setView(resetEmail);
-
-        builder.setPositiveButton("Send", (dialog, which) -> {
-            String email = resetEmail.getText().toString().trim();
-
-            if (email.isEmpty()) {
-                Toast.makeText(MainActivity.this, "Please enter your email", Toast.LENGTH_SHORT).show();
-            }
-            else {
-                auth.sendPasswordResetEmail(email).addOnCompleteListener(task -> {
-                            if (task.isSuccessful()) {
-                                Toast.makeText(MainActivity.this, "Password reset email sent!", Toast.LENGTH_LONG).show();
-                            }
-                            else {
-                                Toast.makeText(MainActivity.this, "Failed: " + task.getException().getMessage(), Toast.LENGTH_LONG).show();
-                            }
-                        });
-            }
-        });
-        builder.setNegativeButton("Cancel", (dialog, which) -> {
-            dialog.dismiss();
-        });
-
-        builder.show();
-
-    }
 }
+
