@@ -20,9 +20,11 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class ScanEventQRActivity extends AppCompatActivity {
+
     FirebaseFirestore db;
     FirebaseAuth auth;
     GmsBarcodeScanner scanner;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -30,20 +32,29 @@ public class ScanEventQRActivity extends AppCompatActivity {
         db = FirebaseFirestore.getInstance();
         auth = FirebaseAuth.getInstance();
 
+        // Check whether the student is logged in
         if (auth.getCurrentUser() == null) {
             Toast.makeText(this, "Please login first!", Toast.LENGTH_SHORT).show();
             finish();
             return;
         }
+
+        // Allow only QR code scanning
         GmsBarcodeScannerOptions options =
-                new GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build();
+                new GmsBarcodeScannerOptions.Builder()
+                        .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
+                        .build();
+
         scanner = GmsBarcodeScanning.getClient(this, options);
         startQRScanner();
     }
+
     private void startQRScanner() {
         scanner.startScan()
                 .addOnSuccessListener(barcode -> {
+
                     String qrContent = barcode.getRawValue();
+
                     if (qrContent == null || qrContent.isEmpty()) {
                         showMessage("Invalid QR code!");
                         finish();
@@ -57,9 +68,12 @@ public class ScanEventQRActivity extends AppCompatActivity {
                     finish();
                 });
     }
+
     private void verifyQR(String qrContent) {
+
         String[] parts = qrContent.split("\\|", -1);
 
+        // Check the QR code format
         if (parts.length != 3 ||
                 !parts[0].equals("FESTIVEHUB") ||
                 parts[1].isEmpty() ||
@@ -69,11 +83,12 @@ public class ScanEventQRActivity extends AppCompatActivity {
             finish();
             return;
         }
+
         String eventId = parts[1];
         String scannedToken = parts[2];
         String userId = auth.getCurrentUser().getUid();
 
-        // Verify QR document
+        // Verify the event QR document
         db.collection("EventQR")
                 .document(eventId)
                 .get()
@@ -84,6 +99,7 @@ public class ScanEventQRActivity extends AppCompatActivity {
                         finish();
                         return;
                     }
+
                     String savedToken = qrDocument.getString("qrToken");
                     Boolean active = qrDocument.getBoolean("active");
 
@@ -95,7 +111,8 @@ public class ScanEventQRActivity extends AppCompatActivity {
                         finish();
                         return;
                     }
-                    // Check student registration
+
+                    // Check whether the student registered for this event
                     String registrationId = userId + "_" + eventId;
 
                     db.collection("EventRegistrations")
@@ -108,6 +125,7 @@ public class ScanEventQRActivity extends AppCompatActivity {
                                     finish();
                                     return;
                                 }
+
                                 saveAttendance(
                                         userId,
                                         eventId,
@@ -125,16 +143,20 @@ public class ScanEventQRActivity extends AppCompatActivity {
                     finish();
                 });
     }
+
     private void saveAttendance(String userId,
                                 String eventId,
                                 String eventTitle,
                                 String qrToken) {
+
         String attendanceId = userId + "_" + eventId;
 
         DocumentReference attendanceRef =
                 db.collection("EventAttendance").document(attendanceId);
 
+        // Create the attendance details
         Map<String, Object> attendanceData = new HashMap<>();
+
         attendanceData.put("userId", userId);
         attendanceData.put("eventId", eventId);
         attendanceData.put("eventTitle", eventTitle);
@@ -144,21 +166,31 @@ public class ScanEventQRActivity extends AppCompatActivity {
 
         // Prevent duplicate attendance
         db.runTransaction(transaction -> {
-            DocumentSnapshot existing = transaction.get(attendanceRef);
-            if (existing.exists()) {
+
+            //existing attendance document
+            DocumentSnapshot attendanceDocument =
+                    transaction.get(attendanceRef);
+
+            //  attendance already exists
+            if (attendanceDocument.exists()) {
                 return false;
             }
+
+            // Save attendance
             transaction.set(attendanceRef, attendanceData);
             return true;
 
         }).addOnSuccessListener(saved -> {
+
             if (Boolean.TRUE.equals(saved)) {
                 Toast.makeText(this, "Attendance marked successfully!", Toast.LENGTH_LONG).show();
             }
             else {
                 Toast.makeText(this, "You have already checked in!", Toast.LENGTH_LONG).show();
             }
+
             finish();
+
         }).addOnFailureListener(e -> {
             Toast.makeText(this, "Attendance failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
             finish();

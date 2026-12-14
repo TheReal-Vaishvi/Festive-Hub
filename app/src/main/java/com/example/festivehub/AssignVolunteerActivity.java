@@ -35,9 +35,7 @@ public class AssignVolunteerActivity extends AppCompatActivity {
     ArrayList<String> volunteerUids = new ArrayList<>();
     String selectedEventId,selectedVolunteerEmail,selectedVolunteerName,selectedVolunteerUid,selectedEventTitle,selectedEventDate,
             selectedEventTime,selectedEventLocation;
-
-    boolean eventsLoaded = false;
-    boolean volunteersLoaded = false;
+    boolean eventsLoaded = false, volunteersLoaded = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -120,8 +118,11 @@ public class AssignVolunteerActivity extends AppCompatActivity {
                         Toast.makeText(this, "No events found.", Toast.LENGTH_SHORT).show();
                     }
                     ArrayAdapter<String> adapter = new ArrayAdapter<>(
-                            this, android.R.layout.simple_spinner_item, eventNames);
-                    adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                            this, R.layout.item_spinner_selected, eventNames);
+
+                    adapter.setDropDownViewResource(
+                            R.layout.item_spinner_dropdown);
+
                     spinnerassignevent.setAdapter(adapter);
                     if (!eventIds.isEmpty()) {
                         selectedEventId = eventIds.get(0);
@@ -163,9 +164,12 @@ public class AssignVolunteerActivity extends AppCompatActivity {
                     if (displayNames.isEmpty()) {
                         Toast.makeText(this, "No volunteers found.", Toast.LENGTH_SHORT).show();
                     }
-                    ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, displayNames);
+                    ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                            this, R.layout.item_spinner_selected, eventNames);
 
-                    adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                    adapter.setDropDownViewResource(
+                            R.layout.item_spinner_dropdown);
+
                     spinnervolunteer.setAdapter(adapter);
                     if (!volunteerEmails.isEmpty()) {
                         selectedVolunteerEmail = volunteerEmails.get(0);

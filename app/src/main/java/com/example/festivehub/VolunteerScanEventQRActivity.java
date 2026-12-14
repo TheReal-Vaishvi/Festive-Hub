@@ -10,8 +10,10 @@ import androidx.appcompat.widget.AppCompatButton;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
+
 import com.google.mlkit.vision.barcode.common.Barcode;
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanner;
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions;
@@ -38,6 +40,7 @@ public class VolunteerScanEventQRActivity extends AppCompatActivity {
         btnScanQR = findViewById(R.id.btnvolunteerscaneventqr);
         btnscanstudentqr = findViewById(R.id.btnscanstudentqr);
 
+        // Allow only QR code scanning
         GmsBarcodeScannerOptions options =
                 new GmsBarcodeScannerOptions.Builder()
                         .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
@@ -49,7 +52,7 @@ public class VolunteerScanEventQRActivity extends AppCompatActivity {
         // Scan admin event QR
         btnScanQR.setOnClickListener(v -> scanEventQR());
 
-        // Scan student's personal QR
+        // Open the screen for scanning a student's personal QR
         btnscanstudentqr.setOnClickListener(v -> {
             Intent intent = new Intent(VolunteerScanEventQRActivity.this, VolunteerScanStudentQRActivity.class);
             startActivity(intent);
@@ -57,12 +60,10 @@ public class VolunteerScanEventQRActivity extends AppCompatActivity {
     }
 
     private void scanEventQR() {
-
         FirebaseUser currentUser = auth.getCurrentUser();
 
         if (currentUser == null || currentUser.getEmail() == null) {
-            Toast.makeText(this, "Please log in again.",
-                    Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Please log in again.", Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -72,19 +73,17 @@ public class VolunteerScanEventQRActivity extends AppCompatActivity {
                     String qrData = barcode.getRawValue();
 
                     if (qrData == null || qrData.trim().isEmpty()) {
-                        Toast.makeText(this, "Invalid QR code.",
-                                Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, "Invalid QR code.", Toast.LENGTH_SHORT).show();
                         return;
                     }
 
                     validateQR(qrData.trim());
                 })
                 .addOnCanceledListener(() ->
-                        Toast.makeText(this, "QR scanning cancelled.",
-                                Toast.LENGTH_SHORT).show())
+                        Toast.makeText(this, "QR scanning cancelled.", Toast.LENGTH_SHORT).show())
+
                 .addOnFailureListener(e ->
-                        Toast.makeText(this, "Unable to scan QR: "
-                                + e.getMessage(), Toast.LENGTH_LONG).show());
+                        Toast.makeText(this, "Unable to scan QR: " + e.getMessage(), Toast.LENGTH_LONG).show());
     }
 
     private void validateQR(String qrData) {
@@ -93,8 +92,7 @@ public class VolunteerScanEventQRActivity extends AppCompatActivity {
 
         if (parts.length != 3 || !parts[0].equals("FESTIVEHUB")) {
             Toast.makeText(this,
-                    "This is not a valid FestiveHub event QR.",
-                    Toast.LENGTH_LONG).show();
+                    "This is not a valid event QR.", Toast.LENGTH_LONG).show();
             return;
         }
 
@@ -112,6 +110,7 @@ public class VolunteerScanEventQRActivity extends AppCompatActivity {
         String volunteerEmail = currentUser.getEmail()
                 .toLowerCase(Locale.ROOT);
 
+        // Check whether the event QR is valid and active
         db.collection("EventQR")
                 .document(eventId)
                 .get()
@@ -121,16 +120,14 @@ public class VolunteerScanEventQRActivity extends AppCompatActivity {
                             || !Boolean.TRUE.equals(qrDocument.getBoolean("active"))
                             || !qrToken.equals(qrDocument.getString("qrToken"))) {
 
-                        Toast.makeText(this, "Invalid or inactive event QR.",
-                                Toast.LENGTH_LONG).show();
+                        Toast.makeText(this, "Invalid or inactive event QR.", Toast.LENGTH_LONG).show();
                         return;
                     }
 
                     String eventTitle = qrDocument.getString("eventTitle");
 
                     if (eventTitle == null) {
-                        Toast.makeText(this, "Event information is missing.",
-                                Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, "Event information is missing.", Toast.LENGTH_SHORT).show();
                         return;
                     }
 
@@ -142,12 +139,10 @@ public class VolunteerScanEventQRActivity extends AppCompatActivity {
                     );
                 })
                 .addOnFailureListener(e ->
-                        Toast.makeText(this,
-                                "QR verification failed: " + e.getMessage(),
-                                Toast.LENGTH_LONG).show());
+                        Toast.makeText(this, "QR verification failed: " + e.getMessage(), Toast.LENGTH_LONG).show());
     }
 
-    // Check volunteer assignment
+    // Check volunteer is assigned to the event
     private void checkVolunteerAssignment(
             String eventId,
             String eventTitle,
@@ -157,8 +152,7 @@ public class VolunteerScanEventQRActivity extends AppCompatActivity {
         FirebaseUser currentUser = auth.getCurrentUser();
 
         if (currentUser == null) {
-            Toast.makeText(this, "Please log in again.",
-                    Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Please log in again.", Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -171,8 +165,7 @@ public class VolunteerScanEventQRActivity extends AppCompatActivity {
                 .addOnSuccessListener(document -> {
 
                     if (!document.exists()) {
-                        Toast.makeText(this,
-                                "Your assignment is not linked. Please ask admin to assign you again.",
+                        Toast.makeText(this, "Your assignment is not linked. Please ask admin to assign you again.",
                                 Toast.LENGTH_LONG).show();
                         return;
                     }
@@ -186,10 +179,10 @@ public class VolunteerScanEventQRActivity extends AppCompatActivity {
                             || assignedEmail == null
                             || !volunteerEmail.equalsIgnoreCase(assignedEmail)) {
 
-                        Toast.makeText(this, "You are not assigned to this event.",
-                                Toast.LENGTH_LONG).show();
+                        Toast.makeText(this, "You are not assigned to this event.", Toast.LENGTH_LONG).show();
                         return;
                     }
+
                     saveVolunteerAttendance(
                             eventId,
                             eventTitle,
@@ -198,10 +191,9 @@ public class VolunteerScanEventQRActivity extends AppCompatActivity {
                     );
                 })
                 .addOnFailureListener(e ->
-                        Toast.makeText(this,
-                                "Unable to verify your assignment: " + e.getMessage(),
-                                Toast.LENGTH_LONG).show());
+                        Toast.makeText(this, "Unable to verify your assignment: " + e.getMessage(), Toast.LENGTH_LONG).show());
     }
+
     private void saveVolunteerAttendance(
             String eventId,
             String eventTitle,
@@ -223,41 +215,39 @@ public class VolunteerScanEventQRActivity extends AppCompatActivity {
                 db.collection("VolunteerEventAttendance")
                         .document(attendanceId);
 
+        // Create the volunteer attendance record
+        Map<String, Object> attendance = new HashMap<>();
+
+        attendance.put("userId", userId);
+        attendance.put("volunteerEmail", volunteerEmail);
+        attendance.put("eventId", eventId);
+        attendance.put("eventTitle", eventTitle);
+        attendance.put("qrToken", qrToken);
+        attendance.put("status", "Present");
+        attendance.put("checkInTime", FieldValue.serverTimestamp());
+
+        // Prevent duplicate volunteer attendance
         db.runTransaction(transaction -> {
 
-            if (transaction.get(attendanceRef).exists()) {
+            // attendance document
+            DocumentSnapshot attendanceDocument = transaction.get(attendanceRef);
+            //  attendance already exists
+            if (attendanceDocument.exists()) {
                 return false;
             }
-
-            Map<String, Object> attendance = new HashMap<>();
-
-            attendance.put("userId", userId);
-            attendance.put("volunteerEmail", volunteerEmail);
-            attendance.put("eventId", eventId);
-            attendance.put("eventTitle", eventTitle);
-            attendance.put("qrToken", qrToken);
-            attendance.put("status", "Present");
-            attendance.put("checkInTime", FieldValue.serverTimestamp());
-
+            // Save attendance
             transaction.set(attendanceRef, attendance);
-
             return true;
 
         }).addOnSuccessListener(isNewAttendance -> {
-
             if (isNewAttendance) {
-                Toast.makeText(this,
-                        "Volunteer attendance marked successfully!",
-                        Toast.LENGTH_LONG).show();
-            } else {
-                Toast.makeText(this,
-                        "You have already checked in for this event!",
-                        Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Volunteer attendance marked successfully!", Toast.LENGTH_LONG).show();
+            }
+            else {
+                Toast.makeText(this, "You have already checked in for this event!", Toast.LENGTH_LONG).show();
             }
 
         }).addOnFailureListener(e ->
-                Toast.makeText(this,
-                        "Unable to mark attendance: " + e.getMessage(),
-                        Toast.LENGTH_LONG).show());
+                Toast.makeText(this, "Unable to mark attendance: " + e.getMessage(), Toast.LENGTH_LONG).show());
     }
 }

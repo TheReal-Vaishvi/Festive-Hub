@@ -1,6 +1,7 @@
 package com.example.festivehub;
 
 import android.os.Bundle;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -18,22 +19,18 @@ import java.util.Locale;
 
 public class AdminEventAttendanceActivity extends AppCompatActivity {
 
-    TextView txtbackattendance, txtattendanceeventtitle, txtattendancecount,txtstudentattendancecount,txtvolunteerattendancecount,
-            txtnostudentattendance,txtnovolunteerattendance;
-
+    TextView txtbackattendance, txtattendanceeventtitle, txtattendancecount, txtstudentattendancecount,
+            txtvolunteerattendancecount, txtnostudentattendance, txtnovolunteerattendance;
     LinearLayout layoutstudentattendance, layoutvolunteerattendance;
-
     FirebaseFirestore db;
-
     String eventId, eventTitle;
-
-    int studentCount = 0;
-    int volunteerCount = 0;
+    int studentCount = 0, volunteerCount = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_admin_event_attendance);
+
         txtbackattendance = findViewById(R.id.txtbackattendance);
         txtattendanceeventtitle = findViewById(R.id.txtattendanceeventtitle);
         txtattendancecount = findViewById(R.id.txtattendancecount);
@@ -49,12 +46,13 @@ public class AdminEventAttendanceActivity extends AppCompatActivity {
 
         db = FirebaseFirestore.getInstance();
 
-        // Get event details
+        // event details
         eventId = getIntent().getStringExtra("eventId");
         eventTitle = getIntent().getStringExtra("eventTitle");
 
         txtattendanceeventtitle.setText(eventTitle);
-        //back btn
+
+        // Back button
         txtbackattendance.setOnClickListener(v -> finish());
 
         // Check event ID
@@ -63,42 +61,50 @@ public class AdminEventAttendanceActivity extends AppCompatActivity {
             finish();
             return;
         }
-        // Load both attendance records
+
+        // Load attendance records
         loadStudentAttendance();
         loadVolunteerAttendance();
     }
 
     // Load student attendance
     private void loadStudentAttendance() {
+
         db.collection("EventAttendance")
                 .whereEqualTo("eventId", eventId)
                 .get()
                 .addOnSuccessListener(result -> {
 
                     layoutstudentattendance.removeAllViews();
+
                     studentCount = result.size();
                     txtstudentattendancecount.setText("Students Present: " + studentCount);
                     updateTotalCount();
+
                     if (studentCount == 0) {
                         txtnostudentattendance.setVisibility(View.VISIBLE);
                     }
                     else {
                         txtnostudentattendance.setVisibility(View.GONE);
                     }
-                    for (DocumentSnapshot document : result.getDocuments()) {
 
+                    for (DocumentSnapshot document : result.getDocuments()) {
                         String userId = document.getString("userId");
                         String status = document.getString("status");
                         Timestamp time = document.getTimestamp("checkInTime");
+
                         if (userId != null) {
                             loadStudentDetails(userId, status, time);
                         }
                     }
                 })
                 .addOnFailureListener(e ->
-                        Toast.makeText(this, "Student attendance error: " + e.getMessage(), Toast.LENGTH_LONG).show()
+                        Toast.makeText(this,
+                                "Student attendance error: " + e.getMessage(),
+                                Toast.LENGTH_LONG).show()
                 );
     }
+
     // Get student name and email
     private void loadStudentDetails(String userId, String status, Timestamp time) {
 
@@ -106,10 +112,12 @@ public class AdminEventAttendanceActivity extends AppCompatActivity {
                 .document(userId)
                 .get()
                 .addOnSuccessListener(document -> {
+
                     String name = "Student";
                     String email = "Email not available";
 
                     if (document.exists()) {
+
                         if (document.getString("name") != null) {
                             name = document.getString("name");
                         }
@@ -118,6 +126,7 @@ public class AdminEventAttendanceActivity extends AppCompatActivity {
                             email = document.getString("email");
                         }
                     }
+
                     addAttendanceCard(
                             layoutstudentattendance,
                             name,
@@ -131,13 +140,20 @@ public class AdminEventAttendanceActivity extends AppCompatActivity {
 
     // Load volunteer attendance
     private void loadVolunteerAttendance() {
+
         db.collection("VolunteerEventAttendance")
                 .whereEqualTo("eventId", eventId)
                 .get()
                 .addOnSuccessListener(result -> {
+
                     layoutvolunteerattendance.removeAllViews();
+
                     volunteerCount = result.size();
-                    txtvolunteerattendancecount.setText("Volunteers Present: " + volunteerCount);
+
+                    txtvolunteerattendancecount.setText(
+                            "Volunteers Present: " + volunteerCount
+                    );
+
                     updateTotalCount();
 
                     if (volunteerCount == 0) {
@@ -146,9 +162,7 @@ public class AdminEventAttendanceActivity extends AppCompatActivity {
                     else {
                         txtnovolunteerattendance.setVisibility(View.GONE);
                     }
-
                     for (DocumentSnapshot document : result.getDocuments()) {
-
                         String email = document.getString("volunteerEmail");
                         String status = document.getString("status");
                         Timestamp time = document.getTimestamp("checkInTime");
@@ -162,7 +176,6 @@ public class AdminEventAttendanceActivity extends AppCompatActivity {
                         Toast.makeText(this, "Volunteer attendance error: " + e.getMessage(), Toast.LENGTH_LONG).show()
                 );
     }
-
     // Get volunteer name
     private void loadVolunteerDetails(String email, String status, Timestamp time) {
 
@@ -171,7 +184,9 @@ public class AdminEventAttendanceActivity extends AppCompatActivity {
                 .limit(1)
                 .get()
                 .addOnSuccessListener(result -> {
+
                     String name = "Volunteer";
+
                     if (!result.isEmpty()) {
 
                         name = result.getDocuments()
@@ -182,6 +197,7 @@ public class AdminEventAttendanceActivity extends AppCompatActivity {
                             name = "Volunteer";
                         }
                     }
+
                     addAttendanceCard(
                             layoutvolunteerattendance,
                             name,
@@ -193,8 +209,7 @@ public class AdminEventAttendanceActivity extends AppCompatActivity {
                 });
     }
 
-    // Display attendance details in a card
-    //it will pass values to the methods
+    // Display attendance details using the XML card
     private void addAttendanceCard(
             LinearLayout layout,
             String name,
@@ -203,77 +218,39 @@ public class AdminEventAttendanceActivity extends AppCompatActivity {
             Timestamp time,
             String role) {
 
-        //card will be created
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(20, 20, 20, 20);
+        // Load the XML
+        View card = LayoutInflater.from(this).inflate(R.layout.item_attendance_card, layout, false);
 
-        //card bg
-        android.graphics.drawable.GradientDrawable background =
-                new android.graphics.drawable.GradientDrawable();
+        // Connect XML TextViews with Java
+        TextView roleText = card.findViewById(R.id.txtattendancecard);
+        TextView nameText = card.findViewById(R.id.txtattendancecardname);
+        TextView emailText = card.findViewById(R.id.txtcardemail);
+        TextView statusText = card.findViewById(R.id.txtcardstatus);
+        TextView timeText = card.findViewById(R.id.txtcardtime);
 
-        background.setColor(0xFFFFFFFF);
-        background.setCornerRadius(12);
-        background.setStroke(1, 0xFFE5D9F0);
-
-        card.setBackground(background);
-
-        TextView nameText = new TextView(this);
-        nameText.setText(role + "\n" + name);
-        nameText.setTextColor(0xFF333333);
-        nameText.setTextSize(17);
-        nameText.setTypeface(null, android.graphics.Typeface.BOLD);
-
-        TextView emailText = new TextView(this);
+        // Display the details
+        roleText.setText(role);
+        nameText.setText(name);
         emailText.setText(email);
-        emailText.setTextColor(0xFF666666);
-        emailText.setTextSize(14);
-
-        TextView statusText = new TextView(this);
         statusText.setText("Status: " + status);
-        statusText.setTextColor(0xFF2E7D32);
-        statusText.setTextSize(14);
+        timeText.setText("Check-in: " + formatTime(time));
 
-        TextView timeText = new TextView(this);
-        timeText.setText("Check-in: " + formatTime(time)); //it will convert timestamp to real time to display
-        timeText.setTextColor(0xFF666666);
-        timeText.setTextSize(13);
-
-        card.addView(nameText);
-        card.addView(emailText);
-        card.addView(statusText);
-        card.addView(timeText);
-
-        LinearLayout.LayoutParams params =
-                new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                );
-
-        params.setMargins(0, 0, 0, 12);
-
-        card.setLayoutParams(params);
-
+        // Add card to the layout
         layout.addView(card);
     }
 
     // Calculate total student and volunteer attendance
     private void updateTotalCount() {
-
         int total = studentCount + volunteerCount;
-
         txtattendancecount.setText("Total Present: " + total);
     }
-
     // Convert timestamp into readable date and time
     private String formatTime(Timestamp timestamp) {
-
         if (timestamp == null) {
             return "Time not available";
         }
 
         Date date = timestamp.toDate();
-
         SimpleDateFormat sdf = new SimpleDateFormat(
                 "dd MMM yyyy, hh:mm a",
                 Locale.getDefault()

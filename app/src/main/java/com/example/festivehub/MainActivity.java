@@ -172,43 +172,49 @@ public class MainActivity extends AppCompatActivity {
         //Forgot Pw
         private void forgotPassword() {
 
-            EditText resetEmail = new EditText(this);
-            resetEmail.setHint("Enter your registered email");
+            // Load the forgot password XML
+            View dialogView = getLayoutInflater().inflate(R.layout.dialog_forgot_password, null);
 
-            resetEmail.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+            EditText resetEmail = dialogView.findViewById(R.id.edtforgotemail);
+            Button btnReset = dialogView.findViewById(R.id.btnresetlink);
+            TextView btnCancel = dialogView.findViewById(R.id.btncancel);
 
-            resetEmail.setSingleLine(true);
+            // Show the email already entered on the login screen
             resetEmail.setText(edtemail.getText().toString().trim());
 
-            AlertDialog.Builder builder = new AlertDialog.Builder(this);
+            // Create the dialog
+            AlertDialog dialog = new AlertDialog.Builder(this)
+                    .setView(dialogView)
+                    .create();
 
-            builder.setTitle("Forgot Password?");
-            builder.setMessage("Enter your email to receive a password reset link.");
-            builder.setView(resetEmail);
+            dialog.show();
 
-            builder.setPositiveButton("Send", (dialog, which) -> {
+            // Send password reset email
+            btnReset.setOnClickListener(v -> {
                 String email = resetEmail.getText().toString().trim();
                 if (email.isEmpty()) {
-                    Toast.makeText(this, "Please enter your email", Toast.LENGTH_SHORT).show();
+                    resetEmail.setError("Please enter your email");
+                    return;
                 }
-                else {
-                    auth.sendPasswordResetEmail(email)
-                            .addOnCompleteListener(task -> {
-                                if (task.isSuccessful())
-                                {
-                                    Toast.makeText(this, "Password reset email sent!", Toast.LENGTH_LONG).show();
-                                }
-                                else
-                                {
-                                    Toast.makeText(this, "Failed: " + task.getException().getMessage(), Toast.LENGTH_LONG).show();
-                                }
-                            });
-                }
+                btnReset.setEnabled(false);
+
+                auth.sendPasswordResetEmail(email)
+                        .addOnCompleteListener(task -> {
+
+                            btnReset.setEnabled(true);
+
+                            if (task.isSuccessful()) {
+                                Toast.makeText(MainActivity.this, "Password reset email sent!", Toast.LENGTH_LONG).show();
+                                dialog.dismiss();
+
+                            }
+                            else {
+                                Toast.makeText(MainActivity.this, "Failed: " + task.getException().getMessage(), Toast.LENGTH_LONG).show();
+                            }
+                        });
             });
-
-            builder.setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss());
-            builder.show();
+            // Close the dialog
+            btnCancel.setOnClickListener(v -> dialog.dismiss());
         }
-
 }
 

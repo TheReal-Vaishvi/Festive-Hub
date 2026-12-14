@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="12dp"
+    android:layout_marginBottom="8dp"
+    android:background="@drawable/attendance_card_bg">
+
+    <TextView
+        android:id="@+id/txtattendancecard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="STUDENT"
+        android:textColor="#333333"
+        android:textSize="17sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/txtattendancecardname"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Student Name"
+        android:textColor="#333333"
+        android:textSize="17sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/txtcardemail"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="student@email.com"
+        android:textColor="#666666"
+        android:textSize="14sp" />
+
+    <TextView
+        android:id="@+id/txtcardstatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Status: Present"
+        android:textColor="#2E7D32"
+        android:textSize="14sp" />
+
+    <TextView
+        android:id="@+id/txtcardtime"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Check-in: 11 Dec 2026, 10:30 AM"
+        android:textColor="#666666"
+        android:textSize="13sp" />
+
+</LinearLayout>
